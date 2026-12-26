@@ -1,0 +1,22 @@
+// ===== kit.js — shared reading tools: splitting words into sounds, words without a picture, finishing a hill level =====
+const TWO=['ck','ff','ll','ss','zz','sh','ch','th','wh','ng','nk','qu'],magic=w=>/^[a-z]*[aeiou][b-df-hj-np-tv-z]e$/i.test(w)&&w.length>3&&!['come','some','have','like?'].includes(w);
+// 'shop' -> sh o p, 'bike' -> b i k e (the e is quiet)
+function SEG(w){w=w.replace(/[^A-Za-z]/g,'');const o=[];for(let i=0;i<w.length;){const t=w.slice(i,i+2).toLowerCase(),n=TWO.includes(t)&&!(magic(w)&&i>=w.length-3)?2:1;o.push(w.slice(i,i+n));i+=n}return o}
+const answer=q=>q.kind==='build'?SEG(q.word)[q.slot]:q.word,hasThing=w=>!!Things[w]&&!Things[w].plain,isQuiet=(w,i)=>magic(w)&&i===SEG(w).length-1;
+// any word can be a thing: those without a picture come out as a flag arch with the word on it
+function getThing(R,w){if(Things[w])return Things[w](R);const g=new Geo();for(const s of[-1,1])g.at(2.5*s,0,0,g=>{g.cyl(.17,.14,3.3,'#ffffff',10);for(let i=0;i<4;i++)g.at(0,.35+i*.75,0,g=>g.cyl(.185,.175,.3,[C.coral,C.teal,C.violet,C.gold][i],10));g.at(0,3.4,0,g=>g.withMat(MAT.glow,g=>g.star(.34,.16,.14,'#ffcf33')))});g.at(0,3.1,0,g=>g.rbox(3.7,1.95,.24,.16,'#fff1cf'));for(let i=0;i<9;i++)g.at((i-4)*.5,4.18+Math.sin((i+.5)/9*Math.PI)*.1,0,g=>g.withMat(MAT.glow,g=>g.ball(.13,.13,.13,['#ff7eb6','#fff1a8','#7ee8dc','#b9a2ff'][i%4],8)));const A=R.mesh(g),P=R.panel(3.4,1.7);return{h:4.4,arch:1,draw(R,m,t,o){R.draw(A,m,o);R.draw(P,M.mul(m,M.trs(0,3.1,.13)),{...o,tex:wordTex(R,w)})}}}
+// the words a level can show: answers and look-alikes
+const levelThings=L=>[...new Set([...L.stops.flatMap(q=>[q.word,...(q.kind==='pics'?q.from:[])]),...(L.gen?[]:[L.sentence.right,L.sentence.wrong])])].filter(Boolean);
+// speech is stored in pieces, so 'Find the word, cat.' needs only 'Find the word.' and 'cat'
+const STEMS=['Find the word','Find the picture','We need a letter! Make the word','Look again. Listen','This word is','Trace the word','The word is'];
+function pieces(t){for(const s of STEMS)if(t.startsWith(s)&&/^[,:]? [A-Za-z']+\.$/.test(t.slice(s.length)))return[s+'.',t.slice(s.length).replace(/^[,:]? /,'').replace('.','')];const m=t.match(/^([A-Za-z']+)! (You did it!|You read it!|Hello!)$/);return m?[m[1],m[2]]:null}
+// 4 bits a sample (IMA ADPCM): a quarter of the size, no audible difference for speech
+const ADS=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],ADI=[-1,-1,-1,-1,2,4,6,8];
+function adRun(n,get,put){let p=0,i=0;for(let k=0;k<n;k++){const s=ADS[i],c=get(k,p,s);let d=s>>3;if(c&4)d+=s;if(c&2)d+=s>>1;if(c&1)d+=s>>2;p=clamp(p+(c&8?-d:d),-32768,32767);i=clamp(i+ADI[c&7],0,88);put(k,p,c)}}
+function adPack(x){const u=new Uint8Array((x.length+1)>>1);adRun(x.length,(k,p,s)=>{let d=x[k]-p,c=0;if(d<0){c=8;d=-d}if(d>=s){c|=4;d-=s}if(d>=s>>1){c|=2;d-=s>>1}if(d>=s>>2)c|=1;return c},(k,p,c)=>u[k>>1]|=k&1?c<<4:c);let t='';for(let i=0;i<u.length;i+=8190)t+=String.fromCharCode(...u.subarray(i,i+8190));return'A:'+btoa(t)}
+function adOpen(t){const b=atob(t.slice(2)),n=b.length*2,o=new Int16Array(n);adRun(n,k=>k&1?b.charCodeAt(k>>1)>>4:b.charCodeAt(k>>1)&15,(k,p)=>o[k]=p);return o}
+// after the ride: the campfire, where every hill level reads its sentence and wins its key
+const toFinale=sc=>UI.wipe(()=>G.go(new Finale(sc.lv,sc.taken)));
+// each hill has its own time of day
+const SKYDAY={top:'#3f8fe0',mid:'#9bd2fb',low:'#fdeedd',sun:[.45,.42,-.78],sunCol:'#fff3cf'},HILLSKY=[SKYDAY,{top:'#5a9be6',mid:'#ffd9a8',low:'#fff1d6',sun:[.45,.3,-.78],sunCol:'#ffe9b0'},{top:'#3a9be8',mid:'#a6dcff',low:'#eef9e6'},{top:'#2f7fe0',mid:'#8cc8ff',low:'#eef4ff'},{top:'#5aa6ea',mid:'#c4e4f6',low:'#fdf0d8'},{top:'#7a6fd6',mid:'#ffb3c8',low:'#ffe6cf',sun:[.45,.22,-.78],sunCol:'#ffd0c0'},{top:'#4a90dc',mid:'#ffcfa8',low:'#fff0e0'},{top:'#2f9fcf',mid:'#a8e6ea',low:'#f3fbe8'},{top:'#3f7fe6',mid:'#b8c8ff',low:'#ffe9f3'},{top:'#e0855a',mid:'#ffc48a',low:'#ffe7bd',sun:[.45,.2,-.78],sunCol:'#ffdf9a'},{top:'#4b5fd0',mid:'#d3a4ea',low:'#ffd9c2',sun:[.45,.24,-.78],sunCol:'#ffe2b8'}];
+const hillOf=id=>LEVELS[id]&&LEVELS[id].book?+LEVELS[id].after.split('-')[0]:/^\d/.test(id)&&id!=='1-1'?+id.split('-')[0]:0,hillSky=id=>({...SKYDAY,...HILLSKY[hillOf(id)]});

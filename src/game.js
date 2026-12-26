@@ -25,10 +25,11 @@ const CAST=[{id:'gus',name:'Gus',kind:'bear'},{id:'pip',name:'Pip',kind:'penguin
 const LANE=3.4,BP=2.42; // lane width, block pitch
 function kidSpec(w){return Object.assign({kind:'kid',headScale:w==='sister'?1.13:1},Store.d[w])}
 
-class Race{
+class Race{static get gen(){return 1} // plays any level's words
+
  constructor(id){this.play=true;this.lv=LEVELS[id];const R=G.R;R.track=this.owned=[];this.course=new Course(R,{len:this.lv.len,seed:this.lv.seed,stops:[...this.lv.stops.map(q=>q.s),this.lv.again],ramps:this.lv.ramps});
   this.hero=buildChar(R,kidSpec('hero'));this.sis=buildChar(R,kidSpec('sister'));this.riv=CAST.map((c,i)=>({...c,ch:buildChar(R,{kind:c.kind}),s:0,x:[-6.4,-3.2,3.2,6.4][i]*.62,gap:0,passed:false,y:0,vy:0,ph:i*1.7,stand:0}));
-  this.things={};for(const k of Object.keys(Things))this.things[k]=Things[k](R);
+  this.things={};for(const k of levelThings(this.lv))this.things[k]=getThing(R,k);
   let g=new Geo();g.rbox(2.16,2.16,.62,.2,'#fff1cf');this.blockM=R.mesh(g);this.face=R.panel(2.04,2.04);this.wordP=R.panel(3.3,1.65);
   g=new Geo();g.rbox(3.5,1.85,.3,.16,'#fff1cf');this.wordB=R.mesh(g);
   g=new Geo();g.withMat(MAT.snow,g=>g.lathe([[0,0],[1.55,0],[1.42,.62],[1.2,.74],[0,.74]],'#ffffff',22));g.at(0,.62,0,Math.PI/2,0,0,g=>g.torus(1.38,.07,C.blue,28,7));this.ped=R.mesh(g);
@@ -37,13 +38,13 @@ class Race{
   g=new Geo();g.withMat(MAT.gloss,g=>{g.at(0,.32,0,g=>g.rbox(1.7,.55,1.3,.26,C.violet));g.at(0,.6,0,g=>g.rbox(1.5,.16,1.1,.08,'#c3b0ff'))});this.cush=R.mesh(g);
   this.h={s:0,x:0,lane:0,y:0,vy:0,air:false,v:0,zip:0,lean:0,spin:0,yaw:0,joy:0,sq:0};this.i={s:-3,x:1.7,y:0,vy:0,push:0,hop:0};
   this.pops=[];this.stars=[];this.floats=[];this.taken=0;this.shut=1;this.mode='wait';this.lights=0;this.cam={eye:[0,0,0],at:[0,0,0],fov:.95};this.camK=99;this.t=0;this.layout();R.track=null}
- free(){const R=G.R;for(const m of this.owned)R.free(m);R.free(this.podM);R.free(this.cup);this.course.free();for(const c of[this.hero,this.sis,...this.riv.map(r=>r.ch)])freeChar(R,c);for(const k in this.things)if(this.things[k].char)freeChar(R,this.things[k].char);for(const m of[this.blockM,this.face,this.wordP,this.wordB,this.ped,this.ring,this.starM,this.cush])R.free(m)}
+ free(){const R=G.R;R.sky=SKYDAY;for(const m of this.owned)R.free(m);R.free(this.podM);R.free(this.cup);this.course.free();for(const c of[this.hero,this.sis,...this.riv.map(r=>r.ch)])freeChar(R,c);for(const k in this.things)if(this.things[k].char)freeChar(R,this.things[k].char);for(const m of[this.blockM,this.face,this.wordP,this.wordB,this.ped,this.ring,this.starM,this.cush])R.free(m)}
  layout(){const r=rng(Date.now()&65535),L=this.lv;let s=66,lane=1;L.letters.forEach((ch,i)=>this.stars.push({s:80+i*19,x:[0,1,0,-1,0,1][i%6]*LANE,ch}));
   s=205;while(s<L.len-30){if(!this.course.clear(s,16)){s+=10;continue}lane=clamp(lane+(r()<.5?-1:1),-1,1);if(r()<.3)lane=0;for(let i=0;i<5&&this.course.clear(s+i*4,16);i++)this.stars.push({s:s+i*4,x:lane*LANE});s+=30}}
- start(){UI.race(this);Snd.play('ride');this.run().catch(e=>console.error(e))}
+ start(){UI.race(this);Snd.play('ride');if(this.lv.gen)G.R.sky=hillSky(this.lv.id);this.run().catch(e=>console.error(e))}
  // ================= the script of the whole level =================
  async run(){const L=this.lv,first=!(Store.d.progress.levels[L.id]||{}).finished;this.camSnap=1;UI.hint(null);
-  await G.wait(.7);this.pan=first?5.5:2.6;if(first)await G.say('Here come Gus, Pip, Meg, and Sam the rabbit!');await G.say('Ready, {hero}? Ready, {sis}?');Snd.sfx('ready');await G.wait(.55);Snd.sfx('ready');this.crouch=1;await G.wait(.55);Snd.sfx('go');G.say('Go, go, go!');this.mode='ski';G.press.length=0;this.h.v=8;UI.hint('steer');this.steered=0;
+  await G.wait(.7);this.pan=first&&!L.gen?5.5:2.6;if(first&&!L.gen)await G.say('Here come Gus, Pip, Meg, and Sam the rabbit!');await G.say('Ready, {hero}? Ready, {sis}?');Snd.sfx('ready');await G.wait(.55);Snd.sfx('ready');this.crouch=1;await G.wait(.55);Snd.sfx('go');G.say('Go, go, go!');this.mode='ski';G.press.length=0;this.h.v=8;UI.hint('steer');this.steered=0;
   this.crouch=0;G.wait(1.2).then(async()=>{await G.until(()=>this.h.s>66);if(first||!Voice.has('snd:m'))await G.say('Catch the letters! Say each sound!',{prompt:1});});
   G.until(()=>this.steered>=2||this.h.s>150).then(()=>UI.hint(null));
   for(let k=0;k<L.stops.length;k++){await G.until(()=>this.h.s>L.stops[k].s-34);await this.stop(L.stops[k],k)}
@@ -57,26 +58,26 @@ class Race{
   else{G.say('We need a letter! Make the word, '+q.word+'.',{prompt:1});await this.lift()}
   this.choices(q,k);G.disarm();UI.hint('pick');
   for(;;){const c=await this.pick(q);UI.hint(null);
-   if(c.id===q.word||(q.kind==='build'&&c.id===q.word[q.slot])){await this.right(q,k,miss,c);return}
+   if(c.id===q.word||(q.kind==='build'&&c.id===answer(q))){await this.right(q,k,miss,c);return}
    miss++;if(!q.extra)this.missed=this.missed||q.word;Snd.sfx('soft');this.board.hide=0;c.gone=1;this.ch.sel=null;this.puffAt(this.course.P(this.board.s,c.x,1),14);await G.wait(.45);
    if(miss===1){await G.say(q.kind==='build'?'Look again. Listen: '+q.word+'.':'Look again. Say the sounds.',{});await this.sweep(.62);if(q.kind!=='build'){if(q.kind==='words')this.board.hide=1;await G.say(q.kind==='pics'?'What is the word?':this.ask(q),{prompt:1})}}
    else{await this.sweep(.5);await G.say('This word is '+q.word+'.',{});if(q.kind==='words')this.board.hide=1;this.ch.list.forEach(z=>{if(!z.gone)z.hintGlow=1})}
    G.disarm();UI.hint('pick')}}
  ask(q){return q.word==='am'&&!q.extra?'I am {hero}. Find the word, am.':'Find the word, '+q.word+'.'}
  // big blocks, left to right across the trail
- letters(word,slot,s){const n=word.replace('.','').length,L=[...word];this.board={s,y:1.75,sc:1,gap:1,rise:0,b:L.map((ch,i)=>({ch:i===slot?'_':ch,real:ch,x:(i-(L.length-1)/2)*BP,lit:0,on:false})),t:0}}
+ letters(word,slot,s){const n=word.replace('.','').length,L=SEG(word);this.board={s,y:1.75,sc:1,gap:1,rise:0,b:L.map((ch,i)=>({ch:i===slot?'_':ch,real:ch,x:(i-(L.length-1)/2)*BP,quiet:isQuiet(word,i),lit:0,on:false})),t:0}}
  // SLIDE: hold the key, Poppy skis along, letters light one after another with no gap = blending
  async slide(line,k){const h=this.h,B=this.board,b=B.b,x0=b[0].x-1.9,x1=b[b.length-1].x+.7;this.mode='slide';this.slideX0=x0;this.slideX1=x1;h.tx=x0;this.sisAt='left';await G.until(()=>Math.abs(h.x-x0)<.12);
   G.disarm();UI.hint('hold');let said=false;if(k<2)await G.say(line,{prompt:1});else G.prompt={text:'Say the sounds!',o:{}};said=true;G.disarm();this.hold=0;this.auto=null;this.idle=0;this.gliding=true;await G.until(()=>b.every(z=>z.on)&&h.x>=x1-.15);
   this.gliding=false;UI.hint(null);await G.wait(.25);if(!said)Voice.stop();await this.join()}
  async join(){const B=this.board;this.h.tx=0;const t0=G.time;Snd.sfx('page');await G.until(()=>{B.gap=lerp(1,.87,sstep(0,.3,G.time-t0));return G.time-t0>.3});this.wave();await G.wait(.3)}
  wave(){this.board.b.forEach((z,i)=>G.wait(i*.1).then(()=>{z.pop=1}))}
- async sweep(step){const B=this.board;B.gap=1;for(const z of B.b)z.on=false;for(const z of B.b){z.on=true;if(z.ch!=='_')G.snd(z.real);else z.pop=1;await G.wait(step)}B.gap=.87;this.wave();await G.wait(.45)}
+ async sweep(step){const B=this.board;B.gap=1;for(const z of B.b)z.on=false;for(const z of B.b){z.on=true;if(z.ch!=='_'&&!z.quiet)G.snd(z.real);else z.pop=1;await G.wait(step)}B.gap=.87;this.wave();await G.wait(.45)}
  async lift(){this.mode='choose';this.h.tx=0;this.sisAt='far';const B=this.board,t0=G.time;await G.until(()=>{const u=sstep(0,.5,G.time-t0);B.rise=u;return u>=1})}
- choices(q,k){const L=q.from.slice();const r=rng((Date.now()>>3)+k*77);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const ans=q.kind==='build'?q.word[q.slot]:q.word;if(L[1]===ans&&r()<.75){const j=r()<.5?0:2;[L[1],L[j]]=[L[j],L[1]]} // rarely in the middle, so just pressing GO is not a plan
+ choices(q,k){const L=q.from.slice();const r=rng((Date.now()>>3)+k*77);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const ans=answer(q);if(L[1]===ans&&r()<.75){const j=r()<.5?0:2;[L[1],L[j]]=[L[j],L[1]]} // rarely in the middle, so just pressing GO is not a plan
   this.ch={kind:q.kind,s:this.board.s,sel:1,list:L.map((id,i)=>({id,x:(i-(L.length-1)/2)*3.9,up:0,t:i*.12,gone:0}))};L.forEach((_,i)=>G.wait(i*.12).then(()=>Snd.sfx('step',i)))}
  async pick(q){const C=this.ch;const left=C.list.filter(c=>!c.gone);C.sel=left.length===1?C.list.indexOf(left[0]):-1;if(C.sel>=0)UI.hint('go');C.open=true;this.idle=0;C.done=null;
-  if(G.bot){const ans=q.kind==='build'?q.word[q.slot]:q.word,ok=i=>C.list[i].id===ans;const pickI=()=>{const w=C.list.findIndex((c,i)=>!c.gone&&!ok(i));return G.bot==='wrong'&&w>=0?w:C.list.findIndex((c,i)=>ok(i))};G.wait(.9).then(()=>{C.sel=pickI();G.wait(.4).then(()=>{C.done=C.list[C.sel]})})}
+  if(G.bot){const ans=answer(q),ok=i=>C.list[i].id===ans;const pickI=()=>{const w=C.list.findIndex((c,i)=>!c.gone&&!ok(i));return G.bot==='wrong'&&w>=0?w:C.list.findIndex((c,i)=>ok(i))};G.wait(.9).then(()=>{C.sel=pickI();G.wait(.4).then(()=>{C.done=C.list[C.sel]})})}
   await G.until(()=>C.done);C.open=false;return C.done}
  async right(q,k,miss,c){G.prompt=null;const h=this.h,B=this.board;B.hide=0;Store.word(q.word,miss?'helped':'first');Snd.sfx('yes');c.win=1;this.ch.list.forEach(z=>{if(z!==c)z.gone=1});h.tx=c.x*.86;h.hop=1;this.joy=2.6;
   if(q.kind==='build'){c.fly=G.time;await G.wait(.45);const z=B.b[q.slot];z.ch=z.real;z.pop=1;Snd.sfx('pop');await this.sweep(.2)}else{this.wave();await G.wait(.1)}
@@ -90,7 +91,7 @@ class Race{
  order(){const a=this.riv.filter(r=>!r.passed).slice().reverse().map(r=>r.id),b=this.riv.filter(r=>r.passed).slice().reverse().map(r=>r.id);return[...a,'hero',...b]}
  async finish(first){const h=this.h,L=this.lv;this.mode='done';this.joy=99;Snd.play(null);Snd.sfx('win');Snd.sfx('cheer');UI.strip(this.order());UI.confetti();this.confetti=G.time+3;await G.wait(1.7);
   await UI.wipe(()=>{this.mode='podium';h.s=L.len+20;h.x=0;h.v=0;h.y=null;this.camSnap=1;Snd.ski(0,0);this.confetti=G.time+5;this.place()});
-  await G.say('You win! {hero} and {sis} win the race!');Snd.sfx('cheer');await G.wait(1.6);
+  await G.say('You win! {hero} and {sis} win the race!');Snd.sfx('cheer');await G.wait(1.6);if(L.gen)return toFinale(this);
   await UI.wipe(()=>{this.mode='lodge';this.camSnap=1;h.s=L.len+15;h.x=0;h.tx=null;this.joy=0;this.h.lane=0;this.confetti=0;this.sentenceBoard()});await this.sentence();
   const lv=Store.d.progress.levels[L.id]=Store.d.progress.levels[L.id]||{finished:0,wins:0,lastPlayed:''};lv.finished++;lv.wins++;lv.lastPlayed=new Date().toDateString();Store.d.progress.stars+=this.taken;Store.d.log.push(`${new Date().toLocaleString()}: finished ${L.id} ${L.name}`);Store.d.log=Store.d.log.slice(-60);Store.save();
   await UI.wipe(()=>UI.book(L,first,this))}
@@ -112,7 +113,7 @@ class Race{
    if(G.bot&&Math.random()<dt*.8&&!this.pops.some(P=>P.bounce&&!P.used))h.lane=clamp(h.lane+(Math.random()<.5?-1:1),-1,1)}
   else if(this.mode==='slide'&&this.gliding){const b=this.board.b;let k;while((k=G.take())){if(k==='R'||k==='GO'){this.hold=Math.max(this.hold,.42);this.auto=null}}this.hold-=dt;const on=K.R||K.GO||this.hold>0||G.bot||UI.mouseHold;let v=0;
    if(this.auto!=null){v=clamp((this.auto-h.x)*6,-3.3,3.3);if(Math.abs(this.auto-h.x)<.06)this.auto=null}else if(on)v=3.3;else if(K.L)v=-3.3;h.tx=clamp(h.x+v*dt,this.slideX0,this.slideX1);h.x=h.tx;if(v>0)this.idle=0;else this.idle+=dt;
-   b.forEach((z,i)=>{const now=h.x>z.x-.95;if(now&&!z.on&&(i===0||b[i-1].on)){z.on=true;z.pop=1;G.snd(z.real);UI.hint('hold2')}if(!now&&z.on&&h.x<z.x-1.6)z.on=false});if(this.idle>7){this.idle=-4;UI.hint('hold');G.repeat()}}
+   b.forEach((z,i)=>{const now=h.x>z.x-.95;if(now&&!z.on&&(i===0||b[i-1].on)){z.on=true;z.pop=1;if(!z.quiet)G.snd(z.real);UI.hint('hold2')}if(!now&&z.on&&h.x<z.x-1.6)z.on=false});if(this.idle>7){this.idle=-4;UI.hint('hold');G.repeat()}}
   else if(this.ch&&this.ch.open){const C=this.ch,mv=d=>{let i=C.sel<0?(d<0?-1:C.list.length):C.sel;if(C.sel<0)d=-d;for(;;){i+=d;if(i<0||i>=C.list.length)return;if(!C.list[i].gone){C.sel=i;Snd.sfx('click');UI.hint('go');return}}};let k;while((k=G.take())){this.idle=0;if(k==='L')mv(-1);else if(k==='R')mv(1);else if(k==='GO'&&C.sel<0){UI.hint('pick');G.repeat()}else if(k==='GO'){Snd.sfx('tick');C.done=C.list[C.sel];break}}h.tx=C.sel>=0?C.list[C.sel].x*.86:0;this.idle+=dt;if(this.idle>9){this.idle=-3;UI.hint('pick');G.repeat()}}
   // speed
   const stopping=this.mode==='brake';let want=0;if(this.mode==='ski'){want=h.zip>0?25:14.5;h.zip-=dt}if(stopping){const d=this.stopS-h.s;want=d>.02?Math.min(17,Math.sqrt(Math.max(0,2*8.5*d))+.35):0;h.v=Math.min(damp(h.v,want,12,dt),Math.max(want,0));if(d<=.05){h.s=this.stopS;h.v=0}}else if(this.mode==='done')h.v=damp(h.v,this.h.s>L.len+14?0:9,1.6,dt);else h.v=damp(h.v,want,this.mode==='ski'?(h.zip>0?5:1.5):8,dt);

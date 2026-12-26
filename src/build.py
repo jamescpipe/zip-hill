@@ -7,7 +7,7 @@ READY=open(S+'READY').read().split();ARG=sys.argv[1:]
 if '--with' in ARG: READY+=[x for x in ARG[ARG.index('--with')+1].split(',') if x not in READY]
 r=lambda f:open(S+f,encoding='utf-8').read();b=lambda f:base64.b64encode(open(S+f,'rb').read()).decode()
 font=f"@font-face{{font-family:ZipRead;font-weight:700;src:url(data:font/woff;base64,{b('font-Bold.woff')}) format('woff')}}@font-face{{font-family:ZipRead;font-weight:400;src:url(data:font/woff;base64,{b('font-Regular.woff')}) format('woff')}}"
-js=['engine','audio','lines','voice','chars','models','course','store','levels','game','village','bus','plug',*READY,'ui']
+js=['engine','audio','lines','voice','chars','models','course','store','levels','game','kit','village','bus','plug',*READY,*[x for x in('things2','scenes','scenes2','books') if __import__('os').path.exists(S+x+'.js')],'curriculum','finale','hills','ui']
 code='\n'.join(r(f+'.js') for f in js);assert '</script' not in code
 html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Zip Hill</title>

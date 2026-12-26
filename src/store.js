@@ -4,8 +4,8 @@ const Store={d:null,ok:true,handle:null,linked:false,
  fresh:()=>({game:'Zip Hill',version:2,howToEdit:'This is a plain text file. Change names, looks or settings, keep the quotes and commas, then load it from Grown-ups > Load save.',
   hero:{name:'Poppy',skin:LOOK.skin[1],hair:LOOK.hair[0],style:'pigtails',hat:'bunny',suit:LOOK.suit[0],trim:LOOK.trim[0],ski:LOOK.ski[0],pat:'hearts',eyes:LOOK.eyes[0]},
   sister:{name:'Dot',skin:LOOK.skin[1],hair:LOOK.hair[2],style:'bob',hat:'unicorn',suit:LOOK.suit[5],trim:LOOK.trim[3],ski:LOOK.ski[2],pat:'stars',eyes:LOOK.eyes[1]},
-  settings:{grownUpBeside:true,captions:false,music:.55,sounds:.8,voice:'',voiceSpeed:.86},
-  progress:{dressed:false,levels:{},stars:0,trails:['snow'],trail:'snow'},words:{},log:[],saved:''}),
+  settings:{grownUpBeside:true,captions:false,openAll:false,music:.55,sounds:.8,voice:'',voiceSpeed:.86},
+  progress:{dressed:false,hill:0,levels:{},stars:0,trails:['snow'],trail:'snow'},words:{},log:[],saved:''}),
  // Fill gaps and throw away nonsense rather than refusing an edited file.
  clean(x){const f=this.fresh();if(!x||typeof x!=='object'||(!x.hero&&!x.progress&&!x.words))return null;
   // first saves had the girls' hair colours the wrong way round: put that right unless somebody chose a colour
