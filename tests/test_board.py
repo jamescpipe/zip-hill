@@ -24,7 +24,7 @@ with sync_playwright() as p:
         if bot=="'wrong'": ok(' wrong answers still give full stars',E("S.taken")>=3*6 and E("Object.values(Store.d.words).some(w=>w.helped>0)"))
         E("UI.show('')")
     E("G.bot=true;Store.d.settings.grownUpBeside=false;window.__pip=true;"+NEW+";0");until(pg,DONE,4000,12);E("Store.d.settings.grownUpBeside=true;UI.show('')")
-    miss=E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t))})()");ok(f'every spoken line is listed {miss}',not miss)
+    miss=E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t)&&!(pieces(t)||['~']).every(x=>have.has(Voice.norm(x))))})()");ok(f'every spoken line is listed {miss}',not miss)
     # length and shape of many games, without drawing
     R=E("""()=>{const o={pip:[],adult:[]};for(const who of['pip','adult'])for(let g=0;g<600;g++){const s=Object.create(Board.prototype);s.who=who;s.at={g:0,p:0};s.read0=[];s.turn=0;s.used={};let lead=0;for(;;){s.turn++;let v=s.rollFor(1);s.at.g=Math.min(25,s.at.g+v);if(s.at.g>=25)break;if(s.read0.length<6)s.read0.push(1);const j=BJ[s.at.g];if(j){s.used[s.at.g]=1;s.at.g=j}if(s.at.p<25){v=s.rollFor(0);s.at.p=Math.min(25,s.at.p+v);if(BJ[s.at.p])s.at.p=BJ[s.at.p]}if(s.at.p>=25&&s.read0.length>=4)break}o[who].push([s.turn,s.read0.length,s.at.p])}return o}""")
     for w in R:

@@ -1,8 +1,8 @@
-# the short books. usage: t_books.py [quick] ; file: /home/claude/game/dev/books.html (or --file X)
+# the short books. usage: t_books.py [quick] ; file: the test build (or --file X)
 import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from play import *
 from until import until
-a=sys.argv[1:];F='/home/claude/game/dev/books.html'
+a=sys.argv[1:];F=ROOT+'build/test.html'
 if '--file' in a:i=a.index('--file');F=a[i+1];del a[i:i+2]
 quick='quick' in a;errs=[];bad=[]
 def ok(c,t):

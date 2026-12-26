@@ -19,7 +19,7 @@ with sync_playwright() as p:
         ok('  saved, 6 words and a sentence',E("Store.d.progress.levels['k-1'].finished")==1 and E("Object.keys(Store.d.words||{}).length")>=7);ok('  passes one friend at a time and is first',E("pos")==[4,3,2,1,0]);ok('  no broken numbers',E("nan")==0);E(STEP,30);pg.wait_for_timeout(400);E("UI.show('')")
         if bot=='true': ok('  each letter sounds once',E("snds.join('')").startswith('mud'))
     ok('sky, light and fog are put back',E("(()=>{G.go(new Stage('title'));return JSON.stringify([G.R.sky,G.R.light,G.R.fog])})()")==sky)
-    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t))})()")==[])
+    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t)&&!(pieces(t)||['~']).every(x=>have.has(Voice.norm(x))))})()")==[])
     # real keys
     E("()=>{G.bot=null;%s}"%NEW);until(pg,"G.scene.mode==='ride'");pg.keyboard.down('ArrowRight');E(STEP,40);x=E("G.scene.h.x");pg.keyboard.up('ArrowRight');pg.keyboard.down('ArrowLeft');E(STEP,44);x2=E("G.scene.h.x");ok('steers both ways inside the banks',x>.8 and x2<x-1.5 and abs(x)<3 and abs(x2)<3);pg.keyboard.up('ArrowLeft')
     until(pg,"!G.scene.h.air",60,2);pg.keyboard.press('ArrowUp');E(STEP,5);ok('up hops',E("!!G.scene.h.air"))

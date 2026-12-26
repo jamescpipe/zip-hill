@@ -19,7 +19,7 @@ with sync_playwright() as p:
         w=E("Store.d.words");ok('  saved, 6 words and a sentence',E("Store.d.progress.levels['c-1'].finished")==1 and all(k in w for k in('bun','jam','nut','cup','red','ham','Gus had a ham bun.')))
         ok('  first try / helped recorded',all(w[k]['firstTry' if bot is True else 'helped']==1 for k in('bun','jam','nut','cup','red','ham')));ok('  light put back',E("JSON.stringify([G.R.light,G.R.shadowSize])===L0"))
         E(STEP,30);pg.wait_for_timeout(400);E("UI.show('')")
-    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t))})()")==[]);print('  different lines',E("said.size"))
+    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t)&&!(pieces(t)||['~']).every(x=>have.has(Voice.norm(x))))})()")==[]);print('  different lines',E("said.size"))
     # real keys
     E("()=>{G.bot=null;log.length=0;%s}"%NEW);until(pg,MODE('job'));E(STEP,1500);ok('doing nothing at the bell is safe',E(MODE('job')) and E("G.scene.lights")==0)
     pg.keyboard.press('ArrowUp');ok('up rings the bell, Gus comes',until(pg,"G.scene.view==='door'",60,3))

@@ -16,7 +16,7 @@ with sync_playwright() as p:
         E("(b)=>{Store.d.progress.levels={};Store.d.words={};G.bot=b;%s;window.t0=G.time;window.mx=0}"%NEW,True if bot=="true" else 'wrong')
         done=until(pg,"!G.scene.hill&&!!document.querySelector('#k_ok')",3000,12);ok('bot %s finishes'%bot,done);print('  game seconds',E("G.time-t0|0"))
         ok('  saved, 6 words and a sentence',E("Store.d.progress.levels['s-1'].finished")==1 and E("Object.keys(Store.d.words||{}).length")>=7);E(STEP,30);pg.wait_for_timeout(400);E("UI.show('')")
-    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t))})()")==[])
+    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t)&&!(pieces(t)||['~']).every(x=>have.has(Voice.norm(x))))})()")==[])
     # real keys
     E("()=>{G.bot=null;%s}"%NEW);until(pg,"G.scene.mode==='ride'");pg.keyboard.down('ArrowRight');E(STEP,40);x=E("G.scene.h.x");pg.keyboard.up('ArrowRight');pg.keyboard.down('ArrowLeft');E(STEP,40);ok('steers both ways inside the walls',x>.6 and E("G.scene.h.x")<x-1.5 and abs(x)<3);pg.keyboard.up('ArrowLeft')
     until(pg,"!G.scene.h.air",60,2);pg.keyboard.press('ArrowUp');E(STEP,5);ok('up hops',E("!!G.scene.h.air"))

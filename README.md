@@ -4,7 +4,7 @@ A 3D learn-to-read game for children aged about 4 to 6. Read a word and somethin
 
 One HTML file. No installation, no internet needed, no adverts, no accounts, no tracking.
 
-![The seven levels](docs/levels.jpg)
+![Seven games](docs/levels.jpg)
 
 ## Play
 
@@ -14,30 +14,50 @@ To play offline, download [`index.html`](index.html) and open it in Chrome, Edge
 
 Press the shirt button to change the names, faces, hair and outfits of the two sisters.
 
-## The levels
+## What is inside
 
-| Level | What happens | Words |
+**Zip Hill**, the play park: seven different games with first words.
+
+| Game | What happens |
+|---|---|
+| Ski race | Ski over the letters, read the word, zoom past a friend |
+| Village climb | Words make lifts, balloons and stairs, then a bus and gondola lead to the race |
+| Sledge Run | Choose the path with the right word |
+| Lifts and Runs | A dice game with ski lifts up and ski runs down, for one or two teams |
+| Hot Choc Hut | Read each order card and serve it |
+| Night Groomer | Drive along giant letters in school stroke order |
+| Summer Bikes | A bike race through mud, webs and sunflowers |
+
+**Ten reading hills** with 60 levels, which open one after another. The seven games come back with new words:
+
+| Hill | Reading | For example |
 |---|---|---|
-| Ski race | Ski over the letters, read the word, zoom past a friend | am, man, fan, Sam, mat, sat |
-| Village climb | Words make lifts, balloons and stairs, then a bus and gondola lead to the race | man, fan, Sam, mat, sat, at |
-| Sledge Run | Choose the path with the right word | cat, hat, map, van, bat, cap |
-| Lifts and Runs | A dice game with ski lifts up and ski runs down, for one or two teams | pig, dog, log, pot, lid, pin |
-| Hot Choc Hut | Read each order card and serve it | bun, jam, nut, cup, red, ham |
-| Night Groomer | Drive along giant letters in school stroke order | cat, hat, dog, log, sun, bun |
-| Summer Bikes | A bike race through mud, webs and sunflowers | mud, web, hen, bug, net, sun |
+| 1 First Snow | first words with a and i | I tip, I tap, I sit. |
+| 2 Pine Loop | short o, first full sentences | The map is in the tin. |
+| 3 Frost Top | short u | The cat is up on the hut. |
+| 4 Puddle Farm | short e, telling b and d apart | The pig has mud on his hat. |
+| 5 Lantern Run | the rest of the alphabet | We zig, we zag, we win! |
+| 6 Hill Village | ck, ll, ss, ff, zz | The duck has my sock! |
+| 7 Singing Lake | sh, ch, th, wh, ng, nk | They got fish at the shop. |
+| 8 Jump Park | jump, flag, crunch | Stop at the red flag! |
+| 9 Long Way Home | magic e | We can make a cake at the lake. |
+| 10 Story Summit | longer words and stories | I can read this book! |
 
-Every level ends with a whole sentence, and the words are collected in the Hill Book to read together.
+**Eleven short pop-up books**, from 4 to 12 pages, using only words the child has already met.
+
+![A pop-up book](docs/book.jpg)
 
 ## How it teaches
 
-- Words can be sounded out letter by letter. It assumes the child knows most single letter sounds.
+- Each level brings one to three new words and goes over a few older ones. She sounds out the word, then finds its picture, finds the word she hears, or adds the missing letter.
+- Tricky words such as "the" and "said" are taught as heart words, by the campfire that ends each level. Then she reads a whole sentence and picks the picture that matches.
 - The answer is never shown next to the question, so pictures alone will not get you through.
 - Nothing is scary and nothing can be lost. There are no timers. A wrong answer gets gentle help and still earns the full reward.
-- It works best with a grown-up alongside.
+- It assumes the child knows most single letter sounds, and works best with a grown-up alongside. Grown-ups can open every hill at once in the Grown-ups area.
 
 ## The voice
 
-Some spoken lines come with a natural voice built in. The rest appear as captions for a grown-up to read. To add the missing ones, press **Add new voice lines** on the title screen. This downloads the open [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) voice model once (about 92 MB) and runs it on your own computer. Then press **Save a copy of the game with the voice inside** to keep a complete offline version.
+Some spoken lines come with a natural voice built in. The rest appear as captions for a grown-up to read. To add the missing ones, press **Add new voice lines** on the title screen of the downloaded file. This downloads the open [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) voice model once (about 92 MB) and runs it on your own computer. Then press **Save a copy of the game with the voice inside** to keep a complete offline version.
 
 In the Grown-ups area you can record your own voice, including the letter sounds, which computer voices tend to get wrong.
 

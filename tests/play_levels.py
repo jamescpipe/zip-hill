@@ -9,7 +9,9 @@ errs=[];bad=0
 with sync_playwright() as p:
     b=launch(p);v={'width':1280,'height':720} if sd else {'width':480,'height':270};pg=b.new_page(viewport=v);setup(pg,errs);pg.on('pageerror',lambda e:errs.append(str(e)));pg.goto('file://'+f if f else GAME);pg.wait_for_function('typeof G!=="undefined"&&G.scene',polling=100)
     pg.evaluate("Store.d.progress.dressed=true;Store.d.settings.openAll=true;UI.faces();window.said=new Set();const o=G.say.bind(G);G.say=(t,q)=>{said.add(G.fmt(t));return o(t,q)};G.bot=%s"%("'wrong'" if wrong else 'true'))
-    ids=pg.evaluate("ORDER.filter(k=>PLAY[k])") if a==['all'] else a
+    ids=pg.evaluate("ORDER.filter(k=>PLAY[k]&&!LEVELS[k].book)") if a==['all'] else a
+    if 'half1' in a or 'half2' in a:
+        L=pg.evaluate("ORDER.filter(k=>PLAY[k]&&!LEVELS[k].book)");ids=L[('half2' in a)::2]
     for k in ids:
         pg.evaluate("k=>G.go(PLAY[k].make(k))",k);t0=pg.evaluate("G.time");n=0
         for i in range(2600):

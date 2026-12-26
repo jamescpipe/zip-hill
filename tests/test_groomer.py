@@ -22,7 +22,7 @@ with sync_playwright() as p:
         ok('  saved, 6 words and a sentence',E("Store.d.progress.levels['g-1'].finished")==1 and E("Object.keys(Store.d.words||{}).length")==7)
         if bot is True: ok('  letters drawn in order',E("snds.join('')").startswith('catcath') )
         ok('  day sky, light and fog are back',E("JSON.stringify([G.R.light,G.R.fog,G.R.sky])===look0"));E(STEP,30);pg.wait_for_timeout(300);E("UI.show('')")
-    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t))})()")==[])
+    ok('every line is in the voice list',E("(()=>{const have=new Set(allLines(t=>G.fmt(t)).map(t=>Voice.norm(t)));return [...said].filter(t=>!have.has(t)&&!(pieces(t)||['~']).every(x=>have.has(Voice.norm(x))))})()")==[])
     # real keys, first word
     E("()=>{G.bot=null;Store.d.words={};%s}"%NEW);until(pg,TR);E(STEP,30);ok('nothing moves until she drives',E("G.scene.tr.s")==0)
     E(STEP,1500);ok('doing nothing is safe',E(TR) and E("G.scene.tr.s")==0 and E("G.scene.lights")==0)

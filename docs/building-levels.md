@@ -53,3 +53,22 @@ Scene contract: `this.cam={eye,at,fov}`, `this.focus=[x,y,z]` (shadow centre, sh
 
 ## Testing
 Software rendering is slow, so the tests step the game clock: `pg.evaluate(STEP,n)` advances n frames without drawing, and `shot(pg,'<name>/01')` draws one frame into `build/shots`. A level test should check: the robot finishes with all right answers and with wrong answers first; real keys and the mouse can each play the first word; doing nothing is safe; pause freezes; every spoken line is in `allLines`; no console errors; and small windows (844x390, 390x844) work.
+
+# Hill levels
+
+The ten hills are data in `src/curriculum.js`: one row per level. Any game type that sets `static get gen(){return 1}` can play any row.
+
+Shared tools (kit.js, read it): `SEG('shop')` -> ['sh','o','p'] (graphemes; magic e: 'bike' -> b,i,k,e with a quiet e, `isQuiet(word,i)`: no sound, draw that block slightly paler); `answer(q)` = the right choice id for a stop; `hasThing(w)`; `getThing(R,w)` = the picture model or, for words without one, a flag arch carrying the word (`.arch`); `levelThings(L)`; `toFinale(this)` = go to the shared campfire (heart words, sentence, key, Hill Book), use it INSTEAD of your own sentence/finish when `lv.gen`; `hillSky(id)` = sky for that hill (`R.sky=...`, restore SKYDAY/previous in free).
+
+A generated level: `LEVELS['7-1']`: `{gen:true, id, name, ride, stops:[6 x {word, kind:'pics'|'words'|'build', from:[3 ids], slot, say}], fresh:[new words], words:[unique words], known:[all words so far], letters, hearts, sentence}`.
+- 'pics': she lights the letters, then picks the picture (`from` = words that all have a Thing).
+- 'words': she lights the letters, the word hides, the game says "Find the word, ship." and she picks among 3 word cards.
+- 'build': game says "We need a letter! Make the word, ship."; block `slot` is empty; `from` = 3 graphemes (may be 2 letters).
+Words are 2 to 6 letters, 2 to 5 blocks. Never assume 3 letters, a Thing, or [...word]; use SEG.
+
+Voice: spoken lines must be made of existing pieces, because every new line costs download size. Allowed in generated levels: the stems in kit.js STEMS + word ("Find the word, X."), "X! You did it!", the word alone, and any line that is already in lines.js / your level's `lines`. New fixed lines: add to your level's `L.lines`.
+
+Making a game type generic: add `static get gen(){return 1}` to the class; hills.js then uses it automatically for the levels assigned to that type. The hand-made original level must keep working EXACTLY as now. Pay-offs for generated words: recycle and re-theme the hand-made ones' machinery so that each stop still triggers something big, physical and varied: the Thing itself (huge) when there is one, or the word arch, combined with the ride's best movements. Two visits to the same type should not feel identical: vary by `lv.seed` (which payoffs, side, colours, scenery accents) and use hillSky.
+
+
+Try any level with a robot player: `python3 tests/play_levels.py 7-1 9-2` or `python3 tests/play_levels.py --wrong all`.
