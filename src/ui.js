@@ -80,7 +80,7 @@ const Rec={busy:null,
 function applySettings(){const s=Store.d.settings;Snd.vol.music=s.music;Snd.vol.sfx=s.sounds;Snd.apply();Voice.name=s.voice;Voice.rate=s.voiceSpeed}
 function keymap(e){return{ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',Space:'GO',Enter:'GO',ArrowUp:'GO',ArrowDown:'GO'}[e.code]}
 async function boot(){window.UI=UI;window.G=G;Store.load();Voice.init();applySettings();await document.fonts.load('700 40px ZipRead').catch(()=>{});VoiceMaker.boot();await Promise.race([Promise.all([Store.initLinked(),VoiceMaker.load()]),new Promise(r=>setTimeout(r,800))]);
- const cv=$('#c');try{G.R=new Renderer(cv)}catch(e){$('#over').hidden=false;$('#over').className='dimv';$('#over').innerHTML='<div class="panel"><h2>This browser cannot draw the hill</h2><p>Zip Hill needs WebGL 2. Please open the file in an up-to-date Chrome, Edge, Safari or Firefox.</p></div>';return}
+ const cv=$('#c');try{G.R=new Renderer(cv)}catch(e){$('#load').hidden=true;$('#load').style.display='none';$('#over').hidden=false;$('#over').className='dimv';$('#over').innerHTML='<div class="panel"><h2>This browser cannot draw the hill</h2><p>Zip Hill needs WebGL 2. Please open the file in an up-to-date Chrome, Edge, Safari or Firefox.</p></div>';return}
  cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('webglcontextlost',e=>{e.preventDefault()});cv.addEventListener('webglcontextrestored',()=>location.reload());
  const typing=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
  addEventListener('keydown',e=>{if(typing(e))return;if(UI._bell){if(e.code==='KeyY')UI._bell('aloud');if(e.code==='KeyH')UI._bell('helped')}const k=keymap(e),race=!!(G.scene&&G.scene.play);if(race&&e.code==='Escape'){G.paused?UI.unpause():UI.pause();return}if(!k)return;
