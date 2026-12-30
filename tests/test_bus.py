@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b=launch(p);pg=b.new_page(viewport={'width':1280,'height':720});setup(pg,errs);pg.goto(GAME);pg.wait_for_function('typeof G!=="undefined"&&G.scene',polling=100);E=pg.evaluate
     E("Store.d.progress.dressed=true;UI.faces();G.go(new Village('v-1'))");until(pg,"G.scene.mode==='walk'")
     E("(()=>{const s=G.scene;s.lights=7;s.st=null;for(const e of [s.h,s.i]){e.x=s.topX+20;e.y=s.topY}s.snap=1;s.busRide().catch(e=>console.error(String(e.stack)))})()");E(STEP,160)
-    ok('waits for her at the stop',E("G.scene.mode")=='walk');pg.keyboard.down('ArrowRight');until(pg,"G.scene.mode==='bus'",300,2);pg.keyboard.up('ArrowRight');E(STEP,100);x=E("G.scene.bus.x");ok('bus waits until she drives',abs(x-E("G.scene.topX+34"))<.1);shot(pg,'d1')
+    ok('waits for her at the stop',E("G.scene.mode")=='walk');pg.keyboard.down('ArrowRight');until(pg,"G.scene.mode==='bus'",300,2);pg.keyboard.up('ArrowRight');E(STEP,200);x=E("G.scene.bus.x");ok('bus waits until she drives',abs(x-E("G.scene.topX+34"))<.1);shot(pg,'d1')
     pg.keyboard.down('ArrowLeft');E(STEP,60);ok('cannot reverse off the start',abs(E("G.scene.bus.x")-x)<.2);pg.keyboard.up('ArrowLeft')
     pg.keyboard.press('Space');E(STEP,8);ok('up beeps and bounces',E("G.scene.bus.hop")>.2)
     pg.keyboard.down('ArrowRight');E(STEP,60);pg.keyboard.up('ArrowRight');E(STEP,120);ok('lets go: rolls to a stop',E("Math.abs(G.scene.bus.v)")<.1)
